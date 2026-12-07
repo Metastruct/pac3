@@ -41,15 +41,17 @@ for f in "${files[@]}"; do
 	lint_out="$("$GLUALINT" --output-format standard lint "$f" || true)"
 	[[ -z "$lint_out" ]] && continue
 
-	kept="$(printf '%s\n' "$lint_out" | awk -v changed="$changed_lines" -v filter="$line_filter" '
+	kept="$(printf '%s\n' "$lint_out" \
+		| sed -nE 's/^(.+): \[(Warning|Error)\] line ([0-9]+), column ([0-9]+) - line ([0-9]+), column [0-9]+: (.*)$/\1\t\2\t\3\t\4\t\5\t\6/p' \
+		| awk -F'\t' -v changed="$changed_lines" -v filter="$line_filter" '
 		BEGIN {
 			if (filter) {
 				n = split(changed, arr, "\n")
 				for (i = 1; i <= n; i++) if (arr[i] != "") cl[arr[i] + 0] = 1
 			}
 		}
-		match($0, /^(.+): \[(Warning|Error)\] line ([0-9]+), column ([0-9]+) - line ([0-9]+), column ([0-9]+): (.*)$/, m) {
-			file = m[1]; level = m[2]; l1 = m[3] + 0; c1 = m[4] + 0; l2 = m[5] + 0; msg = m[7]
+		{
+			file = $1; level = $2; l1 = $3 + 0; c1 = $4 + 0; l2 = $5 + 0; msg = $6
 			keep = 1
 			if (filter) {
 				keep = 0
