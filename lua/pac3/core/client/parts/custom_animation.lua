@@ -8,29 +8,33 @@ PART.Group = 'advanced'
 PART.Icon = 'icon16/film.png'
 
 BUILDER:StartStorableVars()
-	BUILDER:GetSet("URL", "")
-	BUILDER:GetSet("Data", "")
-	BUILDER:GetSet("StopOnHide", true)
-	BUILDER:GetSet("StopOtherAnimations", false)
-	BUILDER:GetSet("AnimationType", "sequence", {enums = {
+BUILDER:GetSet("URL", "")
+BUILDER:GetSet("Data", "")
+BUILDER:GetSet("StopOnHide", true)
+BUILDER:GetSet("StopOtherAnimations", false)
+BUILDER:GetSet("AnimationType", "sequence", {
+	enums = {
 		gesture = "gesture",
 		posture = "posture",
 		sequence = "sequence",
 		stance = "stance",
-	}})
-	BUILDER:GetSet("Interpolation", "cosine", {enums = {
+	}
+})
+BUILDER:GetSet("Interpolation", "cosine", {
+	enums = {
 		linear = "linear",
 		cosine = "cosine",
 		cubic = "cubic",
 		none = "none",
-	}})
-	BUILDER:GetSet("Rate", 1)
-	BUILDER:GetSet("BonePower", 1)
-	BUILDER:GetSet("Offset", 0)
+	}
+})
+BUILDER:GetSet("Rate", 1)
+BUILDER:GetSet("BonePower", 1)
+BUILDER:GetSet("Offset", 0)
 BUILDER:EndStorableVars()
 
 function PART:GetNiceName()
-	return pac.PrettifyName(("/".. self:GetURL()):match(".+/(.-)%.")) or "no anim"
+	return pac.PrettifyName(("/" .. self:GetURL()):match(".+/(.-)%.")) or "no anim"
 end
 
 function PART:GetAnimID()
@@ -82,35 +86,35 @@ function PART:SetURL(url)
 
 	if url:find("http") then
 		pac.HTTPGet(url, function(str)
-			local tbl = util.JSONToTable(str)
-			if not tbl then
-				pac.Message("Animation failed to parse from ", url)
-				self:SetError("Animation failed to parse from " .. url)
-				return
-			end
-
-			animations.ConvertOldData(tbl)
-
-			self:SetAnimationType(tbl.Type)
-			self:SetInterpolation(tbl.Interpolation)
-
-			animations.RegisterAnimation(self:GetAnimID(), tbl)
-
-			if pace and pace.timeline.IsActive() and pace.timeline.animation_part == self then
-				pace.timeline.Load(tbl)
-			end
-		end,
-		function(err)
-			if self:IsValid() and pac.LocalPlayer == self:GetPlayerOwner() and pace and pace.IsActive() then
-				if pace and pace.current_part == self and not IsValid(pace.BusyWithProperties) then
-					pace.MessagePrompt(err, "HTTP Request Failed for " .. url, "OK")
-				else
-					local msg = "HTTP Request failed for " .. url .. " - " .. err
-					self:SetError(msg)
-					pac.Message(Color(0, 255, 0), "[animation] ", Color(255, 255, 255), msg)
+				local tbl = util.JSONToTable(str)
+				if not tbl then
+					pac.Message("Animation failed to parse from ", url)
+					self:SetError("Animation failed to parse from " .. url)
+					return
 				end
-			end
-		end)
+
+				animations.ConvertOldData(tbl)
+
+				self:SetAnimationType(tbl.Type)
+				self:SetInterpolation(tbl.Interpolation)
+
+				animations.RegisterAnimation(self:GetAnimID(), tbl)
+
+				if pace and pace.timeline.IsActive() and pace.timeline.animation_part == self then
+					pace.timeline.Load(tbl)
+				end
+			end,
+			function(err)
+				if self:IsValid() and pac.LocalPlayer == self:GetPlayerOwner() and pace and pace.IsActive() then
+					if pace and pace.current_part == self and not IsValid(pace.BusyWithProperties) then
+						pace.MessagePrompt(err, "HTTP Request Failed for " .. url, "OK")
+					else
+						local msg = "HTTP Request failed for " .. url .. " - " .. err
+						self:SetError(msg)
+						pac.Message(Color(0, 255, 0), "[animation] ", Color(255, 255, 255), msg)
+					end
+				end
+			end)
 	end
 end
 
@@ -119,7 +123,6 @@ function PART:SetData(str)
 	if str then
 		local tbl = util.JSONToTable(str)
 		if tbl then
-
 			if isnumber(tbl.Type) then
 				animations.ConvertOldData(tbl)
 				self:SetAnimationType(tbl.Type)
@@ -139,12 +142,9 @@ function PART:OnShow(from_rendering)
 	end
 
 	if owner:IsValid() then
-		if not self:GetStopOnHide() then
-			if animations.GetRegisteredAnimations()[self:GetAnimID()] then
-				animations.StopEntityAnimation(owner, self:GetAnimID())
-			end
+		if not animations.GetEntityAnimation(owner, self:GetAnimID()) then
+			animations.SetEntityAnimation(owner, self:GetAnimID())
 		end
-		animations.SetEntityAnimation(owner, self:GetAnimID())
 		self:SetOffset(self:GetOffset())
 		self:SetRate(self:GetRate())
 		self:SetBonePower(self:GetBonePower())
@@ -164,10 +164,7 @@ function PART:OnHide()
 	local owner = self:GetOwner()
 
 	if owner:IsValid() and self:GetStopOnHide() then
-		if animations.GetRegisteredAnimations()[self:GetAnimID()] then
-			animations.StopEntityAnimation(owner, self:GetAnimID())
-		end
-		animations.ResetEntityBoneMatrix(owner)
+		animations.StopEntityAnimation(owner, self:GetAnimID())
 	end
 end
 
