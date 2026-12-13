@@ -238,6 +238,14 @@ function PART:OnHide()
 	end
 end
 
+function PART:OnRenderShow()
+	self:OnShow()
+end
+
+function PART:OnRenderHide()
+	self:OnHide()
+end
+
 function PART:RealSetModel(path)
 	local ent = self:GetOwner()
 	if not ent:IsValid() then return end

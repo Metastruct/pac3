@@ -160,10 +160,18 @@ do
 	end
 end
 
-function pac.HideEntityParts(ent)
+local pac_render_hooks = CreateClientConVar("pac_use_render_hooks", "1", true, false,
+	"Use new renderer hooks instead of the old OnShow/OnHide.")
+
+local function use_render_hooks(render_only)
+	return render_only and pac_render_hooks:GetBool()
+end
+
+function pac.HideEntityParts(ent, render_only)
+	render_only = use_render_hooks(render_only)
 	if ent_parts[ent] and ent.pac_drawing then
 		for _, part in pairs(ent_parts[ent]) do
-			part:HideFromRendering()
+			part:HideFromRendering(render_only)
 		end
 
 		pac.ResetBones(ent)
@@ -171,12 +179,13 @@ function pac.HideEntityParts(ent)
 	end
 end
 
-function pac.ShowEntityParts(ent)
+function pac.ShowEntityParts(ent, render_only)
+	render_only = use_render_hooks(render_only)
 	if not ent_parts[ent] or ent.pac_shouldnotdraw or ent.pac_ignored then return end
 
 	if not ent.pac_drawing then
 		for _, part in pairs(ent_parts[ent]) do
-			part:ShowFromRendering()
+			part:ShowFromRendering(render_only)
 		end
 
 		pac.ResetBones(ent)
@@ -184,7 +193,7 @@ function pac.ShowEntityParts(ent)
 		ent.pac_error = nil
 	elseif ent.pac_fix_show_from_render and ent.pac_fix_show_from_render < SysTime() then
 		for _, part in pairs(ent_parts[ent]) do
-			part:ShowFromRendering()
+			part:ShowFromRendering(render_only)
 		end
 
 		ent.pac_fix_show_from_render = nil
@@ -195,9 +204,9 @@ function pac.EnableDrawnEntities(bool)
 	for ent in next, pac.drawn_entities do
 		if ent:IsValid() then
 			if bool then
-				pac.ShowEntityParts(ent)
+				pac.ShowEntityParts(ent, true)
 			else
-				pac.HideEntityParts(ent)
+				pac.HideEntityParts(ent, true)
 			end
 		else
 			pac.drawn_entities[ent] = nil
@@ -289,12 +298,12 @@ pac.AddHook("Think", "events", function()
 
 						ent:SetParent(NULL)
 						ent:SetNoDraw(true)
-						ent:PhysicsInitBox(Vector(1,1,1) * -5, Vector(1,1,1) * 5)
+						ent:PhysicsInitBox(Vector(1, 1, 1) * -5, Vector(1, 1, 1) * 5)
 						ent:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
 
 						local phys = ent:GetPhysicsObject()
 						phys:AddAngleVelocity(VectorRand() * 1000)
-						phys:AddVelocity(ply:GetVelocity()  + VectorRand() * 30)
+						phys:AddVelocity(ply:GetVelocity() + VectorRand() * 30)
 						phys:Wake()
 
 						function ent.RenderOverride()
@@ -313,7 +322,6 @@ pac.AddHook("Think", "events", function()
 			end
 			ply.pac_physics_died = true
 		elseif ply.pac_death_ragdollize or ply.pac_death_ragdollize == nil then
-
 			pac.HideEntityParts(ply)
 
 			for _, part in pairs(ent_parts[ply]) do
@@ -341,12 +349,12 @@ pac.AddHook("Think", "events", function()
 	if pac.last_flashlight_on ~= pac.LocalPlayer:FlashlightIsOn() then
 		local lamp = ProjectedTexture()
 
-		lamp:SetTexture( "effects/flashlight001" )
-		lamp:SetFarZ( 5000 )
-		lamp:SetColor(Color(0,0,0,255))
+		lamp:SetTexture("effects/flashlight001")
+		lamp:SetFarZ(5000)
+		lamp:SetColor(Color(0, 0, 0, 255))
 
-		lamp:SetPos( pac.LocalPlayer:EyePos() - pac.LocalPlayer:GetAimVector()*400 )
-		lamp:SetAngles( pac.LocalPlayer:EyeAngles() )
+		lamp:SetPos(pac.LocalPlayer:EyePos() - pac.LocalPlayer:GetAimVector() * 400)
+		lamp:SetAngles(pac.LocalPlayer:EyeAngles())
 		lamp:Update()
 
 		pac.AddHook("PostRender", "flashlight_stuck_fix", function()
@@ -360,10 +368,9 @@ pac.AddHook("Think", "events", function()
 	for ent in next, pac.drawn_entities do
 		if IsValid(ent) then
 			if ent.pac_drawing and ent:IsPlayer() then
-
-				ent.pac_traceres = util.QuickTrace(ent:EyePos(), ent:GetAimVector() * 32000, {ent, ent:GetVehicle(), ent:GetOwner()})
+				ent.pac_traceres = util.QuickTrace(ent:EyePos(), ent:GetAimVector() * 32000,
+					{ ent, ent:GetVehicle(), ent:GetOwner() })
 				ent.pac_hitpos = ent.pac_traceres.HitPos
-
 			end
 		else
 			pac.drawn_entities[ent] = nil
@@ -513,17 +520,15 @@ function pac.FindPartByPartialUniqueID(owner_id, crumb)
 		end
 
 		for _, part in pairs(uid_parts[owner_id]) do
-			local start_i,end_i = string.find(part.UniqueID, crumb)
+			local start_i, end_i = string.find(part.UniqueID, crumb)
 			if start_i or end_i then
 				closest_match = part
 				if length_of_closest_match < end_i - start_i + 1 then
 					closest_match = part
 					length_of_closest_match = end_i - start_i + 1
 				end
-
 			end
 		end
-
 	end
 	return closest_match or NULL
 end
@@ -659,18 +664,22 @@ function pac.LinkSpecialTrackedPartsForEvent(part, ply)
 	}
 	known_special_link_parts[ply] = known_special_link_parts[ply] or {}
 	known_special_link_parts[ply][part] = part.specialtrackedparts
-	for _,part2 in pairs(all_parts) do
+	for _, part2 in pairs(all_parts) do
 		if ply == part2:GetPlayerOwner() and tracked_classes[part2.ClassName] then
-			table.insert(part.specialtrackedparts,part2)
+			table.insert(part.specialtrackedparts, part2)
 		end
 	end
 	known_special_link_parts[ply][part] = part.specialtrackedparts
 end
+
 function pac.InsertSpecialTrackedPart(ply, append_part, remove)
 	if append_part then
 		if known_special_link_parts[ply] then
-			for part,tbl in pairs(known_special_link_parts[ply]) do
-				if remove then table.RemoveByValue(part.specialtrackedparts, append_part) continue end
+			for part, tbl in pairs(known_special_link_parts[ply]) do
+				if remove then
+					table.RemoveByValue(part.specialtrackedparts, append_part)
+					continue
+				end
 				if part:IsValid() then
 					table.insert(part.specialtrackedparts, append_part)
 				end
@@ -683,17 +692,17 @@ end
 --a centralized function to cache a part in a prebuilt list so we can access relevant parts already narrowed down instead of searching through all parts / localparts
 function pac.RegisterPartToCache(ply, name, part, remove)
 	if not IsValid(ply) then return end
-	ply["pac_part_cache_"..name] = ply["pac_part_cache_"..name] or {}
+	ply["pac_part_cache_" .. name] = ply["pac_part_cache_" .. name] or {}
 	if remove then
-		ply["pac_part_cache_"..name][part] = nil
+		ply["pac_part_cache_" .. name][part] = nil
 	else
-		ply["pac_part_cache_"..name][part] = part
+		ply["pac_part_cache_" .. name][part] = part
 	end
 end
 
 function pac.UpdateButtonEvents(ply, key, down)
 	local button_events = ply.pac_part_cache_button_events or {}
-	for _,part in pairs(button_events) do
+	for _, part in pairs(button_events) do
 		if part:GetProperty("ignore_if_hidden") then
 			if part:IsHidden() or (CurTime() - part.showtime) < 0.05 then continue end
 		end
@@ -716,7 +725,7 @@ function pac.UpdateButtonEvents(ply, key, down)
 end
 
 function pac.StopSound()
-	for _,part in pairs(all_parts) do
+	for _, part in pairs(all_parts) do
 		if part.ClassName == "sound" or part.ClassName == "sound2" or part.ClassName == "ogg" or part.ClassName == "webaudio" then
 			part:StopSound(true)
 		end
@@ -724,7 +733,7 @@ function pac.StopSound()
 end
 
 function pac.ForceUpdateSoundVolumes()
-	for _,part in pairs(all_parts) do
+	for _, part in pairs(all_parts) do
 		if part.ClassName == "sound" then
 			if part.csptch then part.csptch:ChangeVolume(math.Clamp(part.Volume * pac.volume, 0.001, 1), 0) end
 		elseif part.ClassName == "sound2" or part.ClassName == "ogg" then
@@ -763,7 +772,8 @@ do -- drawing
 	pac.RealTime = 0
 	pac.FrameNumber = 0
 
-	local skip_frames = CreateConVar('pac_optimization_render_once_per_frame', '0', {FCVAR_ARCHIVE}, 'render only once per frame (will break water reflections and vr)')
+	local skip_frames = CreateConVar('pac_optimization_render_once_per_frame', '0', { FCVAR_ARCHIVE },
+		'render only once per frame (will break water reflections and vr)')
 
 	local function setup_suppress()
 		local last_framenumber = 0
@@ -898,7 +908,7 @@ do -- drawing
 				ent.pac_is_drawing = cond
 
 				if cond then
-					pac.ShowEntityParts(ent)
+					pac.ShowEntityParts(ent, true)
 					pac.RenderOverride(ent, "update")
 				else
 					if forced_rendering then
@@ -906,7 +916,7 @@ do -- drawing
 						return
 					end
 
-					pac.HideEntityParts(ent)
+					pac.HideEntityParts(ent, true)
 				end
 
 				::CONTINUE::
@@ -948,7 +958,6 @@ do -- drawing
 
 			for ent in next, pac.drawn_entities do
 				if ent.pac_is_drawing and ent_parts[ent] and not ent:IsDormant() then
-
 					if isDraw3DSkybox and not ent:GetNW2Bool("pac_in_skybox") then
 						continue
 					end
@@ -962,20 +971,20 @@ do -- drawing
 	do
 		local should_suppress = setup_suppress()
 
-		pac.AddHook("PostDrawTranslucentRenderables", "draw_translucent", function(bDrawingDepth, bDrawingSkybox, isDraw3DSkybox)
-			if should_suppress() then return end
+		pac.AddHook("PostDrawTranslucentRenderables", "draw_translucent",
+			function(bDrawingDepth, bDrawingSkybox, isDraw3DSkybox)
+				if should_suppress() then return end
 
-			for ent in next, pac.drawn_entities do
-				if ent.pac_is_drawing and ent_parts[ent] and not ent:IsDormant() then -- accessing table of NULL doesn't do anything
+				for ent in next, pac.drawn_entities do
+					if ent.pac_is_drawing and ent_parts[ent] and not ent:IsDormant() then -- accessing table of NULL doesn't do anything
+						if isDraw3DSkybox and not ent:GetNW2Bool("pac_in_skybox") then
+							continue
+						end
 
-					if isDraw3DSkybox and not ent:GetNW2Bool("pac_in_skybox") then
-						continue
+						pac.RenderOverride(ent, "translucent")
 					end
-
-					pac.RenderOverride(ent, "translucent")
 				end
-			end
-		end)
+			end)
 	end
 
 	pac.AddHook("UpdateAnimation", "update_animation_parts", function(ply)
@@ -994,9 +1003,9 @@ do -- drawing
 		for ent in next, pac.drawn_entities do
 			if IsValid(ent) then
 				if ent.pac_drawing and ent_parts[ent] then
-					drawing_viewmodel=true
+					drawing_viewmodel = true
 					pac.RenderOverride(ent, "viewmodel")
-					drawing_viewmodel=false
+					drawing_viewmodel = false
 				end
 			else
 				pac.drawn_entities[ent] = nil

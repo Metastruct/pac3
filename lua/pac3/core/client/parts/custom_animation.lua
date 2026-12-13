@@ -100,6 +100,11 @@ function PART:SetURL(url)
 
 				animations.RegisterAnimation(self:GetAnimID(), tbl)
 
+				-- play animation after finishing downloading it
+				if self:IsValid() and not self:IsHidden() then
+					self:OnShow()
+				end
+
 				if pace and pace.timeline.IsActive() and pace.timeline.animation_part == self then
 					pace.timeline.Load(tbl)
 				end
@@ -171,6 +176,20 @@ function PART:OnHide()
 			if owner.pac_animations and next(owner.pac_animations) then return end
 			animations.ResetEntityBoneMatrix(owner)
 		end)
+	end
+end
+
+function PART:OnRenderHide()
+	local anim = self:GetLuaAnimation()
+	if anim then
+		anim.Paused = true
+	end
+end
+
+function PART:OnRenderShow()
+	local anim = self:GetLuaAnimation()
+	if anim then
+		anim.Paused = false
 	end
 end
 

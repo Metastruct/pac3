@@ -544,6 +544,14 @@ function PART:OnHide()
 	end
 end
 
+function PART:OnRenderShow()
+	self:OnShow()
+end
+
+function PART:OnRenderHide()
+	self:OnHide()
+end
+
 function PART:SetHideEntity(b)
 	self.HideEntity = b
 	if b then
