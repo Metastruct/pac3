@@ -617,6 +617,24 @@ local function RealDrawModel(self, ent, pos, ang)
 	end
 end
 
+local function is_model_available(path)
+	return util.IsValidModel(path) or file.Exists(path, "GAME")
+end
+
+function PART:ModelUnavailable(err)
+	self.loading = err
+	self.errored = true
+	self:SetError(err)
+
+	local owner = self:GetOwner()
+
+	if self.is_entity_part and owner:IsValid() and (owner:IsPlayer() or owner:IsNPC()) then
+		return
+	end
+
+	self:RealSetModel("models/error.mdl")
+end
+
 function PART:ProcessModelChange()
 	local owner = self:GetOwner()
 	if not owner:IsValid() then return end
@@ -657,8 +675,8 @@ function PART:ProcessModelChange()
 					self.loading = false
 
 					if not meshes and err then
-						owner:SetModel("models/error.mdl")
 						self.obj_mesh = nil
+						self:ModelUnavailable(err)
 						return
 					end
 
@@ -708,19 +726,20 @@ function PART:ProcessModelChange()
 						pac.Message(Color(0, 255, 0), "[model] ", Color(255, 255, 255), "HTTP Request Failed for " .. path .. " - " .. err)
 					end
 
-					self.loading = err
-					self.errored = true
-					self:RealSetModel("models/error.mdl")
+					self:ModelUnavailable(err)
 				end, self:GetPlayerOwner())
 			else
 				local msg = reason or "mdl's are not allowed"
-				self.loading = msg
-				self:SetError(msg)
-				self:RealSetModel("models/error.mdl")
+				self:ModelUnavailable(msg)
 				pac.Message(self, msg)
 			end
 		end
 	elseif path ~= "" then
+		if not is_model_available(path) then
+			self:ModelUnavailable("model not found: " .. path)
+			return
+		end
+
 		if self.ClassName == "entity2" then
 			pac.emut.MutateEntity(self:GetPlayerOwner(), "model", owner, path)
 		end
