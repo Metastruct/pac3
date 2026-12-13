@@ -96,6 +96,11 @@ function PART:SetURL(url)
 
 			animations.RegisterAnimation(self:GetAnimID(), tbl)
 
+			-- play animation after finishing downloading it
+			if self:IsValid() and not self:IsHidden() then
+				self:OnShow()
+			end
+
 			if pace and pace.timeline.IsActive() and pace.timeline.animation_part == self then
 				pace.timeline.Load(tbl)
 			end
@@ -139,12 +144,10 @@ function PART:OnShow(from_rendering)
 	end
 
 	if owner:IsValid() then
-		if not self:GetStopOnHide() then
-			if animations.GetRegisteredAnimations()[self:GetAnimID()] then
-				animations.StopEntityAnimation(owner, self:GetAnimID())
-			end
+		if not animations.GetEntityAnimation(owner, self:GetAnimID()) then
+			animations.SetEntityAnimation(owner, self:GetAnimID())
 		end
-		animations.SetEntityAnimation(owner, self:GetAnimID())
+
 		self:SetOffset(self:GetOffset())
 		self:SetRate(self:GetRate())
 		self:SetBonePower(self:GetBonePower())
@@ -164,10 +167,21 @@ function PART:OnHide()
 	local owner = self:GetOwner()
 
 	if owner:IsValid() and self:GetStopOnHide() then
-		if animations.GetRegisteredAnimations()[self:GetAnimID()] then
-			animations.StopEntityAnimation(owner, self:GetAnimID())
-		end
-		animations.ResetEntityBoneMatrix(owner)
+		animations.StopEntityAnimation(owner, self:GetAnimID())
+	end
+end
+
+function PART:OnRenderHide()
+	local anim = self:GetLuaAnimation()
+	if anim then
+		anim.Paused = true
+	end
+end
+
+function PART:OnRenderShow()
+	local anim = self:GetLuaAnimation()
+	if anim then
+		anim.Paused = false
 	end
 end
 

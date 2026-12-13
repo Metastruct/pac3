@@ -835,6 +835,10 @@ do -- hidden / events
 	function PART:OnHide() end
 	function PART:OnShow() end
 
+	-- use this to pause/resume so outfits don't explode when they enter/exit the render distance
+	function PART:OnRenderHide() end
+	function PART:OnRenderShow() end
+
 	function PART:SetEnabled(val)
 		self.Enabled = val
 
@@ -868,25 +872,46 @@ do -- hidden / events
 		self.draw_hidden = b
 	end
 
-	function PART:ShowFromRendering()
+	function PART:ShowFromRendering(render_only)
 		self:SetDrawHidden(false)
 
 		if not self:IsHidden() then
-			self:OnShow(true)
+			if render_only then
+				self:OnRenderShow()
+			else
+				self:OnShow(true)
+			end
 		end
 
 		for _, child in ipairs(self:GetChildrenList()) do
 			child:SetDrawHidden(false)
 
 			if not child:IsHidden() then
-				child:OnShow(true)
+				if render_only then
+					child:OnRenderShow()
+				else
+					child:OnShow(true)
+				end
 			end
 		end
 	end
 
-	function PART:HideFromRendering()
+	function PART:HideFromRendering(render_only)
 		self:SetDrawHidden(true)
-		self:CallRecursive("OnHide", true)
+
+		if render_only then
+			if not self:IsHidden() then
+				self:OnRenderHide()
+			end
+
+			for _, child in ipairs(self:GetChildrenList()) do
+				if not child:IsHidden() then
+					child:OnRenderHide()
+				end
+			end
+		else
+			self:CallRecursive("OnHide", true)
+		end
 	end
 
 	local function is_hidden(part)

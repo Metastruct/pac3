@@ -569,11 +569,11 @@ end
 function pac.TogglePartDrawing(ent, b)
 	if b then
 		ent.pac_drawing = false
-		pac.ShowEntityParts(ent)
+		pac.ShowEntityParts(ent, true)
 		ent.pac_shouldnotdraw = false
 	else
 		ent.pac_drawing = true
-		pac.HideEntityParts(ent)
+		pac.HideEntityParts(ent, true)
 		ent.pac_shouldnotdraw = true
 	end
 end
