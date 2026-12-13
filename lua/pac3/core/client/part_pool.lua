@@ -160,17 +160,10 @@ do
 	end
 end
 
-local pac_render_hooks = CreateClientConVar("pac_render_hooks", "1", true, false, "Use new renderer hooks instead of the old OnShow/OnHide.")
-
-local function use_render_hooks(render_only)
-	return render_only and pac_render_hooks:GetBool()
-end
-
-function pac.HideEntityParts(ent, render_only)
-	render_only = use_render_hooks(render_only)
+function pac.HideEntityParts(ent)
 	if ent_parts[ent] and ent.pac_drawing then
 		for _, part in pairs(ent_parts[ent]) do
-			part:HideFromRendering(render_only)
+			part:HideFromRendering()
 		end
 
 		pac.ResetBones(ent)
@@ -178,13 +171,12 @@ function pac.HideEntityParts(ent, render_only)
 	end
 end
 
-function pac.ShowEntityParts(ent, render_only)
-	render_only = use_render_hooks(render_only)
+function pac.ShowEntityParts(ent)
 	if not ent_parts[ent] or ent.pac_shouldnotdraw or ent.pac_ignored then return end
 
 	if not ent.pac_drawing then
 		for _, part in pairs(ent_parts[ent]) do
-			part:ShowFromRendering(render_only)
+			part:ShowFromRendering()
 		end
 
 		pac.ResetBones(ent)
@@ -192,7 +184,7 @@ function pac.ShowEntityParts(ent, render_only)
 		ent.pac_error = nil
 	elseif ent.pac_fix_show_from_render and ent.pac_fix_show_from_render < SysTime() then
 		for _, part in pairs(ent_parts[ent]) do
-			part:ShowFromRendering(render_only)
+			part:ShowFromRendering()
 		end
 
 		ent.pac_fix_show_from_render = nil
@@ -203,9 +195,9 @@ function pac.EnableDrawnEntities(bool)
 	for ent in next, pac.drawn_entities do
 		if ent:IsValid() then
 			if bool then
-				pac.ShowEntityParts(ent, true)
+				pac.ShowEntityParts(ent)
 			else
-				pac.HideEntityParts(ent, true)
+				pac.HideEntityParts(ent)
 			end
 		else
 			pac.drawn_entities[ent] = nil
@@ -906,7 +898,7 @@ do -- drawing
 				ent.pac_is_drawing = cond
 
 				if cond then
-					pac.ShowEntityParts(ent, true)
+					pac.ShowEntityParts(ent)
 					pac.RenderOverride(ent, "update")
 				else
 					if forced_rendering then
@@ -914,7 +906,7 @@ do -- drawing
 						return
 					end
 
-					pac.HideEntityParts(ent, true)
+					pac.HideEntityParts(ent)
 				end
 
 				::CONTINUE::
