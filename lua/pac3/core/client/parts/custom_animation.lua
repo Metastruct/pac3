@@ -165,6 +165,12 @@ function PART:OnHide()
 
 	if owner:IsValid() and self:GetStopOnHide() then
 		animations.StopEntityAnimation(owner, self:GetAnimID())
+
+		timer.Simple(0, function()
+			if not owner:IsValid() then return end
+			if owner.pac_animations and next(owner.pac_animations) then return end
+			animations.ResetEntityBoneMatrix(owner)
+		end)
 	end
 end
 
