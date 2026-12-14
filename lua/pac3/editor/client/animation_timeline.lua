@@ -77,7 +77,7 @@ timeline.interpolation = "linear"
 
 function timeline.SetInterpolation(str)
 	timeline.interpolation = str
-	timeline.data = timeline.data or {FrameData = {}}
+	timeline.data = timeline.data or { FrameData = {} }
 	timeline.data.Interpolation = timeline.interpolation
 
 	timeline.Save()
@@ -90,7 +90,7 @@ function timeline.SetAnimationType(str)
 
 	timeline.frame.add_keyframe_button:SetDisabled(timeline.animation_type == "posture")
 
-	timeline.data = timeline.data or {FrameData = {}}
+	timeline.data = timeline.data or { FrameData = {} }
 	timeline.data.Type = timeline.animation_type
 
 	timeline.Save()
@@ -150,7 +150,8 @@ end
 
 do -- changed bones in selected keyframe
 	local BONE_CHANNELS = { "MU", "MR", "MF", "RU", "RF", "RR", "SX", "SY", "SZ" }
-	local CHANNEL_LABELS = { MU = "up", MR = "right", MF = "forward", RR = "pitch", RU = "yaw", RF = "roll", SX = "scale x", SY = "scale y", SZ = "scale z" }
+	local CHANNEL_LABELS = { MU = "up", MR = "right", MF = "forward", RR = "pitch", RU = "yaw", RF = "roll", SX =
+	"scale x", SY = "scale y", SZ = "scale z" }
 	local ZERO_BONE = { MU = 0, MR = 0, MF = 0, RU = 0, RF = 0, RR = 0, SX = 0, SY = 0, SZ = 0 }
 
 	-- A bone is "changed" in a keyframe if any of its channels differ from the
@@ -213,9 +214,9 @@ do -- changed bones in selected keyframe
 
 	-- which channels belong to each property group
 	local CHANNEL_GROUPS = {
-		Position = {"MU", "MR", "MF"},
-		Angles = {"RR", "RU", "RF"},
-		Scale = {"SX", "SY", "SZ"},
+		Position = { "MU", "MR", "MF" },
+		Angles = { "RR", "RU", "RF" },
+		Scale = { "SX", "SY", "SZ" },
 	}
 
 	function timeline.ResetBoneChannelsInFrame(boneReal, channels)
@@ -340,7 +341,7 @@ do -- changed bones in selected keyframe
 				return name, table.concat(parts, ", ")
 			end
 		elseif state == "held" then
-			return name, L"unchanged"
+			return name, L "unchanged"
 		end
 
 		return name
@@ -355,7 +356,7 @@ do -- changed bones in selected keyframe
 
 		local remove = vgui.Create("DImageButton", row)
 		remove:SetImage("icon16/delete.png")
-		remove:SetTooltip(L"remove bone from the whole animation")
+		remove:SetTooltip(L "remove bone from the whole animation")
 		remove:SizeToContents()
 		remove:Dock(LEFT)
 		remove:DockMargin(2, 0, 2, 0)
@@ -367,10 +368,10 @@ do -- changed bones in selected keyframe
 			end
 
 			Derma_Query(
-				L"remove this bone from all keyframes of the animation? (hold shift while clicking the button to skip this prompt)",
-				L"remove bone",
-				L"remove", function() timeline.RemoveBoneFromAnimation(boneReal) end,
-				L"cancel", function() end
+				L "remove this bone from all keyframes of the animation? (hold shift while clicking the button to skip this prompt)",
+				L "remove bone",
+				L "remove", function() timeline.RemoveBoneFromAnimation(boneReal) end,
+				L "cancel", function() end
 			)
 			return true
 		end
@@ -396,7 +397,7 @@ do -- changed bones in selected keyframe
 		if changed_count > 1 then
 			reset = vgui.Create("DImageButton", row)
 			reset:SetImage("icon16/arrow_undo.png")
-			reset:SetTooltip(L"reset bone in this frame")
+			reset:SetTooltip(L "reset bone in this frame")
 			reset:SizeToContents()
 			reset:Dock(RIGHT)
 			reset:DockMargin(0, 0, 2, 0)
@@ -413,7 +414,7 @@ do -- changed bones in selected keyframe
 		}
 		local channel_buttons = {}
 
-		for _, group in ipairs({"Scale", "Angles", "Position"}) do
+		for _, group in ipairs({ "Scale", "Angles", "Position" }) do
 			if changed_groups[group] then
 				local btn = vgui.Create("DImageButton", row)
 				btn:SetImage("icon16/arrow_refresh_small.png")
@@ -474,13 +475,16 @@ do -- changed bones in selected keyframe
 			local dim_color = selected and Color(40, 40, 40, 255) or Color(120, 120, 120, 220)
 
 			local name_text, delta_text = get_row_texts(info, state)
-			draw.SimpleText(name_text, pace.CurrentFont, left_pad, h / 2, state == "changed" and text_color or dim_color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(name_text, pace.CurrentFont, left_pad, h / 2, state == "changed" and text_color or dim_color,
+				TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 
 			if delta_text then
 				surface.SetFont(pace.CurrentFont)
 				local nw = surface.GetTextSize(name_text)
-				local delta_color = state == "changed" and (selected and text_color or Color(40, 140, 70, 255)) or dim_color
-				draw.SimpleText(delta_text, pace.CurrentFont, left_pad + nw + 10, h / 2, delta_color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+				local delta_color = state == "changed" and (selected and text_color or Color(40, 140, 70, 255)) or
+				dim_color
+				draw.SimpleText(delta_text, pace.CurrentFont, left_pad + nw + 10, h / 2, delta_color, TEXT_ALIGN_LEFT,
+					TEXT_ALIGN_CENTER)
 			end
 		end
 
@@ -499,7 +503,8 @@ do -- changed bones in selected keyframe
 		hint:Dock(TOP)
 		hint:SetTall(18)
 		hint.Paint = function(_, w, h)
-			draw.SimpleText(text, pace.CurrentFont, 4, h / 2, Color(100, 100, 100, 220), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			draw.SimpleText(text, pace.CurrentFont, 4, h / 2, Color(100, 100, 100, 220), TEXT_ALIGN_LEFT,
+				TEXT_ALIGN_CENTER)
 		end
 		return hint
 	end
@@ -556,7 +561,7 @@ do -- changed bones in selected keyframe
 		end
 
 		if #rows == 0 then
-			add_hint(canvas, L"no bones keyed in this frame")
+			add_hint(canvas, L "no bones keyed in this frame")
 		end
 
 		-- bones that only exist in other frames' BoneInfo
@@ -569,7 +574,7 @@ do -- changed bones in selected keyframe
 		table.sort(elsewhere, function(a, b) return a.friendly < b.friendly end)
 
 		if #elsewhere > 0 then
-			add_hint(canvas, L"keyed in other frames:")
+			add_hint(canvas, L "keyed in other frames:")
 			for _, row in ipairs(elsewhere) do
 				add_bone_row(canvas, row.boneReal, row, "elsewhere", false)
 			end
@@ -588,7 +593,7 @@ do -- changed bones in selected keyframe
 		if maxw > 0 then
 			bf:SetWide(math.Clamp(maxw, 240, 600))
 		end
-		bf:SetTitle(L"keyframe bones")
+		bf:SetTitle(L "keyframe bones")
 
 		-- follow the selected keyframe
 		if bf.last_frame_index ~= frameIndex then
@@ -621,7 +626,7 @@ do -- changed bones in selected keyframe
 
 		local bf = vgui.Create("DFrame")
 		bf:SetSize(380, 240)
-		bf:SetTitle(L"keyframe bones")
+		bf:SetTitle(L "keyframe bones")
 		bf:ShowCloseButton(true)
 		bf:SetDraggable(true)
 		bf:SetSizable(true)
@@ -629,6 +634,10 @@ do -- changed bones in selected keyframe
 		bf:SetMinHeight(80)
 		bf:DockPadding(4, 24, 4, 4)
 		bf.last_frame_index = -1
+
+		bf.OnClose = function()
+			timeline.show_bones = false
+		end
 
 		bf.Paint = function(s, w, h)
 			derma.SkinHook("Paint", "ListBox", s, w, h)
@@ -648,7 +657,7 @@ do -- changed bones in selected keyframe
 
 		local add_bone_btn = vgui.Create("DImageButton", toolbar)
 		add_bone_btn:SetImage("icon16/add.png")
-		add_bone_btn:SetTooltip(L"add a bone to this keyframe")
+		add_bone_btn:SetTooltip(L "add a bone to this keyframe")
 		add_bone_btn:SizeToContents()
 		add_bone_btn:Dock(LEFT)
 		add_bone_btn:DockMargin(2, 1, 2, 1)
@@ -657,7 +666,7 @@ do -- changed bones in selected keyframe
 		end
 
 		local add_bone_lbl = vgui.Create("DLabel", toolbar)
-		add_bone_lbl:SetText(L"add bone")
+		add_bone_lbl:SetText(L "add bone")
 		add_bone_lbl:SetFont(pace.CurrentFont)
 		add_bone_lbl:SetTextColor(Color(120, 120, 120, 220))
 		add_bone_lbl:SizeToContents()
@@ -698,7 +707,7 @@ do -- changed bones in selected keyframe
 		local bones = {}
 		for friendly, v in pairs(boneData) do
 			if v.real and not v.is_special and not v.is_attachment then
-				table.insert(bones, {friendly = friendly, real = v.real})
+				table.insert(bones, { friendly = friendly, real = v.real })
 			end
 		end
 		table.sort(bones, function(a, b) return a.friendly < b.friendly end)
@@ -706,7 +715,7 @@ do -- changed bones in selected keyframe
 		pace.SafeRemoveSpecialPanel()
 
 		local frame = vgui.Create("DFrame")
-		frame:SetTitle(L"add bone")
+		frame:SetTitle(L "add bone")
 		frame:SetSize(280, 300)
 		frame:Center()
 		frame:SetSizable(true)
@@ -714,7 +723,7 @@ do -- changed bones in selected keyframe
 		local list = vgui.Create("DListView", frame)
 		list:Dock(FILL)
 		list:SetMultiSelect(false)
-		list:AddColumn(L"name")
+		list:AddColumn(L "name")
 
 		local search = vgui.Create("DTextEntry", frame)
 		search:Dock(BOTTOM)
@@ -743,7 +752,7 @@ do -- changed bones in selected keyframe
 
 		search.OnTextChanged = function() build(search:GetValue()) end
 		search.OnEnter = function()
-			-- enter picks the first result 
+			-- enter picks the first result
 			if first_line and first_line:IsValid() and first_line.bone then
 				timeline.AddBoneToFrame(first_line.bone.friendly)
 				frame:Remove()
@@ -817,7 +826,8 @@ do -- changed bones in selected keyframe
 							draw_bone_marker(spos, 9, 255, 200, 60)
 						end
 
-						draw.SimpleTextOutlined(info.friendly or boneReal, pace.CurrentFont, spos.x, spos.y + 10, Color(255, 255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, 200))
+						draw.SimpleTextOutlined(info.friendly or boneReal, pace.CurrentFont, spos.x, spos.y + 10,
+							Color(255, 255, 255, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, 200))
 					end
 				end
 			end
@@ -848,11 +858,17 @@ do -- mirror keyframe pose
 		local function swap_word(word)
 			local lower = word:lower()
 			local replacement
-			if lower == "left" then replacement = "right"
-			elseif lower == "right" then replacement = "left"
-			elseif lower == "l" then replacement = "r"
-			elseif lower == "r" then replacement = "l"
-			else return end
+			if lower == "left" then
+				replacement = "right"
+			elseif lower == "right" then
+				replacement = "left"
+			elseif lower == "l" then
+				replacement = "r"
+			elseif lower == "r" then
+				replacement = "l"
+			else
+				return
+			end
 
 			-- keep the word's casing style
 			if word == word:upper() then
@@ -868,7 +884,7 @@ do -- mirror keyframe pose
 
 		candidates[#candidates + 1] = (name:gsub("%a+", swap_word))
 
-		for _, pair in ipairs({{"left", "right"}, {"Left", "Right"}, {"LEFT", "RIGHT"}}) do
+		for _, pair in ipairs({ { "left", "right" }, { "Left", "Right" }, { "LEFT", "RIGHT" } }) do
 			candidates[#candidates + 1] = (name:gsub(pair[1], pair[2]))
 			candidates[#candidates + 1] = (name:gsub(pair[2], pair[1]))
 		end
@@ -1050,7 +1066,7 @@ function timeline.Load(data)
 
 		timeline.SelectKeyframe(keyframes[math.Clamp(select_index, 1, #keyframes)])
 	else
-		timeline.data = {FrameData = {}, Type = timeline.animation_type, Interpolation = timeline.interpolation}
+		timeline.data = { FrameData = {}, Type = timeline.animation_type, Interpolation = timeline.interpolation }
 		timeline.frame:Clear()
 
 		timeline.SelectKeyframe(timeline.frame:AddKeyFrame())
@@ -1143,7 +1159,8 @@ function timeline.Close()
 
 	-- old animeditor behavior
 	if timeline.animation_part:GetURL() ~= "" then
-		file.Write("pac3/__animations/backups/previous_session_"..os.date("%m%d%y%H%M%S")..".txt", util.TableToJSON(timeline.data))
+		file.Write("pac3/__animations/backups/previous_session_" .. os.date("%m%d%y%H%M%S") .. ".txt",
+			util.TableToJSON(timeline.data))
 	end
 
 	timeline.editing = false
@@ -1185,8 +1202,8 @@ function timeline.Open(part)
 	end
 
 	timeline.frame = vgui.Create("pac3_timeline")
-	timeline.frame:SetSize(ScrW()-pace.Editor:GetWide(), 93)
-	timeline.frame:SetPos(pace.Editor:GetWide(), ScrH()-timeline.frame:GetTall())
+	timeline.frame:SetSize(ScrW() - pace.Editor:GetWide(), 93)
+	timeline.frame:SetPos(pace.Editor:GetWide(), ScrH() - timeline.frame:GetTall())
 	timeline.frame:SetTitle("")
 	timeline.frame:ShowCloseButton(false)
 
@@ -1388,30 +1405,36 @@ do
 		do -- time display info
 			local time = self:Add("DPanel")
 
-			local test = L"frame" .. ": 10.888"
+			local test = L "frame" .. ": 10.888"
 			surface.SetFont(pace.CurrentFont)
 			local w, h = surface.GetTextSize(test)
 			time:SetWide(w)
 
-			time:SetTall(h*2 + 2)
+			time:SetTall(h * 2 + 2)
 			time:SetPos(0, 1)
 			time.Paint = function(s, w, h)
-				self:GetSkin().tex.Tab_Control( 0, 0, w, h )
-				self:GetSkin().tex.CategoryList.Header( 0, 0, w, h )
+				self:GetSkin().tex.Tab_Control(0, 0, w, h)
+				self:GetSkin().tex.CategoryList.Header(0, 0, w, h)
 
 				if not timeline.animation_part then return end
 
 				local w, h = draw.TextShadow({
-					text = L"frame" .. ": " .. (animations.GetEntityAnimationFrame(timeline.entity, timeline.animation_part:GetAnimID()) or 0),
+					text = L "frame" ..
+					": " ..
+					(animations.GetEntityAnimationFrame(timeline.entity, timeline.animation_part:GetAnimID()) or 0),
 					font = pace.CurrentFont,
-					pos = {5, 0},
+					pos = { 5, 0 },
 					color = self:GetSkin().Colours.Category.Header
 				}, 1, 100)
 
 				draw.TextShadow({
-					text = L"time" .. ": " .. math.Round(timeline.GetCycle() * animations.GetAnimationDuration(timeline.entity, timeline.animation_part:GetAnimID()), 3),
+					text = L "time" ..
+					": " ..
+					math.Round(
+					timeline.GetCycle() *
+					animations.GetAnimationDuration(timeline.entity, timeline.animation_part:GetAnimID()), 3),
 					font = pace.CurrentFont,
-					pos = {5, h},
+					pos = { 5, h },
 					color = self:GetSkin().Colours.Category.Header
 				}, 1, 100)
 			end
@@ -1429,7 +1452,7 @@ do
 				controls:SetTall(36)
 
 				local size = 36
-				local spacing = (size - 24)/2
+				local spacing = (size - 24) / 2
 
 				local play = controls:Add("DButton")
 				play:SetSize(size, size)
@@ -1451,9 +1474,9 @@ do
 						surface.DrawRect(spacing + 13, spacing, 10, h - spacing * 2)
 					else
 						surface.DrawPoly({
-							{ x = spacing, y = spacing },
+							{ x = spacing,     y = spacing },
 							{ x = w - spacing, y = h / 2 },
-							{ x = spacing, y = h - spacing },
+							{ x = spacing,     y = h - spacing },
 						})
 					end
 				end
@@ -1472,16 +1495,20 @@ do
 
 				local add = saveload:Add("DImageButton")
 				add:SetImage("icon16/add.png")
-				add:SetTooltip(L"add keyframe")
+				add:SetTooltip(L "add keyframe")
 				add:SizeToContents()
-				add.DoClick = function() timeline.SelectKeyframe(self:AddKeyFrame()) timeline.Save() pace.RecordUndoHistory() end
+				add.DoClick = function()
+					timeline.SelectKeyframe(self:AddKeyFrame())
+					timeline.Save()
+					pace.RecordUndoHistory()
+				end
 				add:Dock(LEFT)
 				add:SetDisabled(true)
 				self.add_keyframe_button = add
 
 				local bone = saveload:Add("DImageButton")
 				bone:SetImage("icon16/connect.png")
-				bone:SetTooltip(L"edit the selected bone")
+				bone:SetTooltip(L "edit the selected bone")
 				bone:SizeToContents()
 				bone:Dock(LEFT)
 				bone.DoClick = function()
@@ -1490,31 +1517,33 @@ do
 
 				local bone_toggle = saveload:Add("DImageButton")
 				bone_toggle:SetImage("icon16/eye.png")
-				bone_toggle:SetTooltip(L"show changed bones")
+				bone_toggle:SetTooltip(L "show changed bones")
 				bone_toggle:SizeToContents()
 				bone_toggle:Dock(LEFT)
 				bone_toggle.DoClick = function()
 					timeline.show_changed_bones = not timeline.show_changed_bones
 					bone_toggle:SetImage(timeline.show_changed_bones and "icon16/eye.png" or "icon16/cross.png")
-					bone_toggle:SetTooltip(timeline.show_changed_bones and L"show changed bones" or L"show changed bones (disabled)")
+					bone_toggle:SetTooltip(timeline.show_changed_bones and L "show changed bones" or
+					L "show changed bones (disabled)")
 				end
 
 				local save = saveload:Add("DImageButton")
 				save:SetImage("icon16/disk.png")
-				save:SetTooltip(L"save")
+				save:SetTooltip(L "save")
 				save:SizeToContents()
 				save:Dock(RIGHT)
 				save.DoClick = function()
 					Derma_StringRequest(
-						L"question",
-						L"save as",
+						L "question",
+						L "save as",
 						timeline.animation_part:GetName(),
 						function(name)
 							animations.RegisterAnimation(name, table.Copy(timeline.data))
-							file.Write("pac3/__animations/" .. name .. ".txt", util.TableToJSON(timeline.data)) end,
+							file.Write("pac3/__animations/" .. name .. ".txt", util.TableToJSON(timeline.data))
+						end,
 						function() end,
-						L"save",
-						L"cancel"
+						L "save",
+						L "cancel"
 					)
 				end
 
@@ -1522,7 +1551,7 @@ do
 				load:SetImage("icon16/folder.png")
 				load:SizeToContents()
 				load:Dock(RIGHT)
-				load:SetTooltip(L"load")
+				load:SetTooltip(L "load")
 				load.DoClick = function()
 					local menu = DermaMenu()
 					menu:SetPos(load:LocalToScreen())
@@ -1546,7 +1575,6 @@ do
 					menu:SetPos(x - menu:GetWide(), y - menu:GetTall())
 				end
 			end
-
 		end
 
 		do -- keyframes
@@ -1554,7 +1582,7 @@ do
 			pnl:Dock(FILL)
 
 			pnl:GetCanvas().Paint = function(_, w, h)
-				derma.SkinHook( "Paint", "ListBox", self, w, h )
+				derma.SkinHook("Paint", "ListBox", self, w, h)
 			end
 
 			pnl.PaintOver = function()
@@ -1579,7 +1607,7 @@ do
 
 				local x = 0
 				for k, v in ipairs(pnl:GetCanvas():GetChildren()) do
-					v:SetWide(math.max(1/v:GetData().FrameRate * secondDistance, 4))
+					v:SetWide(math.max(1 / v:GetData().FrameRate * secondDistance, 4))
 					v:SetTall(h)
 					v:SetPos(x, 0)
 					x = x + v:GetWide()
@@ -1624,41 +1652,41 @@ do
 			pnl.Paint = function(s, w, h)
 				local offset = -self.keyframe_scroll:GetCanvas():GetPos()
 
-				self:GetSkin().tex.Tab_Control( 0, 0, w, h )
-				self:GetSkin().tex.CategoryList.Header( 0, 0, w, h )
+				self:GetSkin().tex.Tab_Control(0, 0, w, h)
+				self:GetSkin().tex.CategoryList.Header(0, 0, w, h)
 
-				local previousSecond = offset-(offset%secondDistance)
-				for i = previousSecond, previousSecond+s:GetWide(), secondDistance/2 do
-					if i-offset > 0 and i-offset < ScrW() then
-						local sec = i/secondDistance
-						local x = i-offset
+				local previousSecond = offset - (offset % secondDistance)
+				for i = previousSecond, previousSecond + s:GetWide(), secondDistance / 2 do
+					if i - offset > 0 and i - offset < ScrW() then
+						local sec = i / secondDistance
+						local x = i - offset
 
 						surface.SetDrawColor(0, 0, 0, 100)
-						surface.DrawLine(x+1, 1+1, x+1, pnl:GetTall() - 3+1)
+						surface.DrawLine(x + 1, 1 + 1, x + 1, pnl:GetTall() - 3 + 1)
 
 						surface.SetDrawColor(self:GetSkin().Colours.Category.Header)
 						surface.DrawLine(x, 1, x, pnl:GetTall() - 3)
 
-						surface.SetTextPos(x+2+1, 1+1)
+						surface.SetTextPos(x + 2 + 1, 1 + 1)
 						surface.SetFont(pace.CurrentFont)
 						surface.SetTextColor(0, 0, 0, 100)
 						surface.DrawText(sec)
 
-						surface.SetTextPos(x+2, 1)
+						surface.SetTextPos(x + 2, 1)
 						surface.SetFont(pace.CurrentFont)
 						surface.SetTextColor(self:GetSkin().Colours.Category.Header)
 						surface.DrawText(sec)
 					end
 				end
 
-				for i = previousSecond, previousSecond+s:GetWide(), secondDistance/8 do
-					if i-offset > 0 and i-offset < ScrW() then
-						local x = i-offset
+				for i = previousSecond, previousSecond + s:GetWide(), secondDistance / 8 do
+					if i - offset > 0 and i - offset < ScrW() then
+						local x = i - offset
 						surface.SetDrawColor(0, 0, 0, 100)
-						surface.DrawLine(x+1, 1+1, x+1, pnl:GetTall()/2+1)
+						surface.DrawLine(x + 1, 1 + 1, x + 1, pnl:GetTall() / 2 + 1)
 
 						surface.SetDrawColor(self:GetSkin().Colours.Category.Header)
-						surface.DrawLine(x, 1, x, pnl:GetTall()/2)
+						surface.DrawLine(x, 1, x, pnl:GetTall() / 2)
 					end
 				end
 
@@ -1675,12 +1703,11 @@ do
 						local x = v:GetPos() - offset
 						if x > s:GetWide() - 10 then continue end
 						surface.SetDrawColor(255, 255, 255, 200)
-						surface.DrawLine(x, -mat:Height()/2 - 5, x, h)
+						surface.DrawLine(x, -mat:Height() / 2 - 5, x, h)
 
 						surface.SetDrawColor(255, 255, 255, 255)
 						surface.SetMaterial(mat)
-						surface.DrawTexturedRect(1+x, mat:Height() - 5, mat:Width(), mat:Height())
-
+						surface.DrawTexturedRect(1 + x, mat:Height() - 5, mat:Width(), mat:Height())
 					end
 
 					if esmat then
@@ -1689,9 +1716,11 @@ do
 						if x > s:GetWide() - 10 then continue end
 						surface.SetDrawColor(255, 255, 255, 255)
 						surface.SetMaterial(esmat)
-						surface.DrawTexturedRect(1+x - (esmat:Width() * 0.5), esmat:Height(), esmat:Width(), esmat:Height())
+						surface.DrawTexturedRect(1 + x - (esmat:Width() * 0.5), esmat:Height(), esmat:Width(),
+							esmat:Height())
 						if ps >= 65 then
-							draw.SimpleText( v.estyle, pace.CurrentFont, x, esmat:Height() * 2, self:GetSkin().Colours.Label.Dark, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP )
+							draw.SimpleText(v.estyle, pace.CurrentFont, x, esmat:Height() * 2,
+								self:GetSkin().Colours.Label.Dark, TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP)
 						else
 							v:SetTooltip(v.estyle)
 						end
@@ -1708,13 +1737,13 @@ do
 
 				surface.SetDrawColor(255, 0, 0, 255)
 				surface.SetMaterial(scrub)
-				surface.DrawTexturedRect(1 + x - scrub:Width()/2, -11, scrub:Width(), scrub:Height())
+				surface.DrawTexturedRect(1 + x - scrub:Width() / 2, -11, scrub:Width(), scrub:Height())
 			end
 		end
 	end
 
 	function TIMELINE:Paint(w, h)
-		self:GetSkin().tex.Tab_Control(0, 35, w, h-35)
+		self:GetSkin().tex.Tab_Control(0, 35, w, h - 35)
 	end
 
 	function TIMELINE:Think()
@@ -1730,11 +1759,11 @@ do
 		end
 
 		if pace.Editor:GetPos() + pace.Editor:GetWide() / 2 < ScrW() / 2 then
-			self:SetSize(ScrW()-(pace.Editor.x+pace.Editor:GetWide()), 93)
-			self:SetPos(pace.Editor.x+pace.Editor:GetWide(), ScrH()-self:GetTall())
+			self:SetSize(ScrW() - (pace.Editor.x + pace.Editor:GetWide()), 93)
+			self:SetPos(pace.Editor.x + pace.Editor:GetWide(), ScrH() - self:GetTall())
 		else
-			self:SetSize(ScrW()-(ScrW()-pace.Editor.x), 93)
-			self:SetPos(0, ScrH()-self:GetTall())
+			self:SetSize(ScrW() - (ScrW() - pace.Editor.x), 93)
+			self:SetPos(0, ScrH() - self:GetTall())
 		end
 
 		local focus = vgui.GetKeyboardFocus()
@@ -1823,9 +1852,9 @@ do
 		local total = 0
 
 		if timeline.data and timeline.data.FrameData then
-			for i=1, #timeline.data.FrameData do
+			for i = 1, #timeline.data.FrameData do
 				local v = timeline.data.FrameData[i]
-				total = total+(1/(v.FrameRate or 1))
+				total = total + (1 / (v.FrameRate or 1))
 			end
 		end
 
@@ -1840,7 +1869,7 @@ do
 
 		for i, v in ipairs(timeline.data.FrameData) do
 			if i == restartFrame then return timeInSeconds end
-			timeInSeconds = timeInSeconds+(1/(v.FrameRate or 1))
+			timeInSeconds = timeInSeconds + (1 / (v.FrameRate or 1))
 		end
 
 		return 0
@@ -1854,7 +1883,7 @@ do
 
 		for i, v in ipairs(timeline.data.FrameData) do
 			if i == startFrame then return timeInSeconds end
-			timeInSeconds = timeInSeconds+(1/(v.FrameRate or 1))
+			timeInSeconds = timeInSeconds + (1 / (v.FrameRate or 1))
 		end
 
 		return 0
@@ -1864,7 +1893,7 @@ do
 		local keyframe = vgui.Create("pac3_timeline_keyframe")
 
 		if not raw then
-			keyframe.AnimationKeyIndex = table.insert(timeline.data.FrameData, {FrameRate = 1, BoneInfo = {}})
+			keyframe.AnimationKeyIndex = table.insert(timeline.data.FrameData, { FrameRate = 1, BoneInfo = {} })
 			keyframe.DataTable = timeline.data.FrameData[keyframe.AnimationKeyIndex]
 		end
 
@@ -1873,10 +1902,11 @@ do
 		keyframe:SetParent(self.keyframe_scroll)
 		self.keyframe_scroll:InvalidateLayout()
 
-		keyframe.Alternate = #timeline.frame.keyframe_scroll:GetCanvas():GetChildren()%2 == 1
+		keyframe.Alternate = #timeline.frame.keyframe_scroll:GetCanvas():GetChildren() % 2 == 1
 
 		return keyframe
 	end
+
 	vgui.Register("pac3_timeline", TIMELINE, "DFrame")
 end
 
@@ -1936,7 +1966,7 @@ do
 
 	function KEYFRAME:Paint(w, h)
 		self.AltLine = self.Alternate
-		derma.SkinHook( "Paint", "CategoryButton", self, w, h )
+		derma.SkinHook("Paint", "CategoryButton", self, w, h)
 
 		if timeline.selected_keyframe == self then
 			local c = self:GetSkin().Colours.Category.Line.Button_Selected
@@ -1985,7 +2015,7 @@ do
 
 				for i, v in ipairs(panels) do
 					v:SetParent(timeline.frame.keyframe_scroll)
-					v.Alternate = #timeline.frame.keyframe_scroll:GetCanvas():GetChildren()%2 == 1
+					v.Alternate = #timeline.frame.keyframe_scroll:GetCanvas():GetChildren() % 2 == 1
 
 					frames[i] = timeline.data.FrameData[v:GetAnimationIndex()]
 				end
@@ -2033,33 +2063,41 @@ do
 		elseif mc == MOUSE_RIGHT then
 			timeline.SelectKeyframe(self)
 			local menu = DermaMenu()
-			menu:AddOption(L"set length", function()
-				Derma_StringRequest(L"question",
-					L"how long should this frame be in seconds?",
-					tostring(self:GetWide()/secondDistance),
-					function(str) self:SetLength(tonumber(str)) timeline.Save() pace.RecordUndoHistory() end,
+			menu:AddOption(L "set length", function()
+				Derma_StringRequest(L "question",
+					L "how long should this frame be in seconds?",
+					tostring(self:GetWide() / secondDistance),
+					function(str)
+						self:SetLength(tonumber(str))
+						timeline.Save()
+						pace.RecordUndoHistory()
+					end,
 					function() end,
-					L"set length",
-					L"cancel" )
+					L "set length",
+					L "cancel")
 			end):SetImage("icon16/time.png")
 
-			menu:AddOption(L"multiply length", function()
-				Derma_StringRequest(L"question",
-					L"multiply "..self:GetAnimationIndex().."'s length",
+			menu:AddOption(L "multiply length", function()
+				Derma_StringRequest(L "question",
+					L "multiply " .. self:GetAnimationIndex() .. "'s length",
 					"1.0",
-					function(str) self:SetLength(1/tonumber(str)) timeline.Save() pace.RecordUndoHistory() end,
+					function(str)
+						self:SetLength(1 / tonumber(str))
+						timeline.Save()
+						pace.RecordUndoHistory()
+					end,
 					function() end,
-					L"multiply length",
-					L"cancel" )
+					L "multiply length",
+					L "cancel")
 			end):SetImage("icon16/time_add.png")
 
-			menu:AddOption(L"edit bones", function()
+			menu:AddOption(L "edit bones", function()
 				timeline.SelectKeyframe(self)
 				timeline.OpenBonesPanel()
 			end):SetImage("icon16/application_view_list.png")
 
 			if not self:GetRestart() then
-				menu:AddOption(L"set restart", function()
+				menu:AddOption(L "set restart", function()
 					for _, v in pairs(timeline.frame.keyframe_scroll:GetCanvas():GetChildren()) do
 						v:SetRestart(false)
 					end
@@ -2069,7 +2107,7 @@ do
 					pace.RecordUndoHistory()
 				end):SetImage("icon16/control_repeat_blue.png")
 			else
-				menu:AddOption(L"unset restart", function()
+				menu:AddOption(L "unset restart", function()
 					self:SetRestart(false)
 					timeline.data.RestartFrame = nil
 					timeline.Save()
@@ -2078,7 +2116,7 @@ do
 			end
 
 			if not self:GetStart() then
-				menu:AddOption(L"set start", function()
+				menu:AddOption(L "set start", function()
 					for _, v in pairs(timeline.frame.keyframe_scroll:GetCanvas():GetChildren()) do
 						v:SetStart(false)
 					end
@@ -2088,7 +2126,7 @@ do
 					pace.RecordUndoHistory()
 				end):SetImage("icon16/control_play_blue.png")
 			else
-				menu:AddOption(L"unset start", function()
+				menu:AddOption(L "unset start", function()
 					self:SetStart(false)
 					timeline.data.StartFrame = nil
 					timeline.Save()
@@ -2096,7 +2134,7 @@ do
 				end):SetImage("icon16/control_play.png")
 			end
 
-			menu:AddOption(L"reverse", function()
+			menu:AddOption(L "reverse", function()
 				local frame = timeline.data.FrameData[self:GetAnimationIndex() - 1]
 				if not frame then
 					frame = timeline.data.FrameData[#timeline.data.FrameData]
@@ -2117,7 +2155,7 @@ do
 				pace.RecordUndoHistory()
 			end):SetImage("icon16/control_rewind_blue.png")
 
-			menu:AddOption(L"mirror", function()
+			menu:AddOption(L "mirror", function()
 				timeline.MirrorKeyframe()
 			end):SetImage("icon16/arrow_switch.png")
 
@@ -2132,12 +2170,13 @@ do
 				end)
 			end
 
-			local sub, opt = menu:AddSubMenu(L"duplicate", function() duplicateTo(self:GetAnimationIndex()) end)
-			sub:AddOption(L"start", function() duplicateTo(1) end):SetImage("icon16/resultset_first.png")
-			sub:AddOption(L"end", function() duplicateTo(#timeline.data.FrameData + 1) end):SetImage("icon16/resultset_last.png")
+			local sub, opt = menu:AddSubMenu(L "duplicate", function() duplicateTo(self:GetAnimationIndex()) end)
+			sub:AddOption(L "start", function() duplicateTo(1) end):SetImage("icon16/resultset_first.png")
+			sub:AddOption(L "end", function() duplicateTo(#timeline.data.FrameData + 1) end):SetImage(
+			"icon16/resultset_last.png")
 			opt:SetIcon("icon16/page_copy.png")
 
-			menu:AddOption(L"remove", function()
+			menu:AddOption(L "remove", function()
 				local frameNum = self:GetAnimationIndex()
 				if frameNum == 1 and not timeline.data.FrameData[2] then return end
 				table.remove(timeline.data.FrameData, frameNum)
@@ -2166,7 +2205,7 @@ do
 				pace.RecordUndoHistory()
 			end):SetImage("icon16/page_delete.png")
 
-			menu:AddOption(L"set easing style", function()
+			menu:AddOption(L "set easing style", function()
 				if timeline.data.Interpolation ~= "linear" then
 					local frame = vgui.Create("DFrame")
 					frame:SetSize(300, 100)
@@ -2184,15 +2223,15 @@ do
 					return
 				end
 
-				local frame = vgui.Create( "DFrame" )
-				frame:SetSize( 200, 100 )
+				local frame = vgui.Create("DFrame")
+				frame:SetSize(200, 100)
 				frame:Center()
 				frame:SetTitle("Select easing type")
 				frame:MakePopup()
 
-				local combo = vgui.Create( "DComboBox", frame )
+				local combo = vgui.Create("DComboBox", frame)
 
-				combo:SetPos( 5, 30 )
+				combo:SetPos(5, 30)
 				combo:Dock(FILL)
 				combo:SetValue("None")
 
@@ -2207,20 +2246,19 @@ do
 			end):SetImage("icon16/arrow_turn_right.png")
 
 			if self:GetEaseStyle() then
-				menu:AddOption(L"unset easing style", function()
+				menu:AddOption(L "unset easing style", function()
 					self:RemoveEaseStyle()
 				end):SetImage("icon16/arrow_up.png")
 			end
 
 			menu:Open()
-
 		end
 	end
 
 	function KEYFRAME:SetLength(int)
 		if not int then return end
 		self:GetParent():GetParent():InvalidateLayout() --rebuild the timeline
-		self:GetData().FrameRate = 1/math.max(int, 0.001) --set animation frame rate
+		self:GetData().FrameRate = 1 / math.max(int, 0.001) --set animation frame rate
 	end
 
 	function KEYFRAME:GetEaseStyle()
