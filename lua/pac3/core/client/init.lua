@@ -38,6 +38,21 @@ do
 			pac_enable:SetBool(false)
 		end
 	end
+
+	concommand.Add("pac_reset", function()
+		if not pac.IsEnabled() then
+			pac.Enable()
+		end
+
+		for ent in next, pac.drawn_entities or {} do
+			if ent:IsValid() then
+				pac.HideEntityParts(ent)
+				pac.ShowEntityParts(ent)
+			end
+		end
+
+		pac.Message("reset outfit parts")
+	end)
 end
 include("util.lua")
 include("class.lua")
