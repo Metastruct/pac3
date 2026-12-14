@@ -204,9 +204,9 @@ function pac.EnableDrawnEntities(bool)
 	for ent in next, pac.drawn_entities do
 		if ent:IsValid() then
 			if bool then
-				pac.ShowEntityParts(ent, true)
+				pac.ShowEntityParts(ent)
 			else
-				pac.HideEntityParts(ent, true)
+				pac.HideEntityParts(ent)
 			end
 		else
 			pac.drawn_entities[ent] = nil
