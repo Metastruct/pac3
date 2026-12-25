@@ -355,6 +355,9 @@ local function ProcessAnimations(ent)
 		end
 	end
 
+	-- nobody can see it: keep the time running above, but leave the bones alone. They are all set again once it is back.
+	if ent.pac_animations and ent:IsDormant() then return end
+
 	animations.ResetEntityBoneMatrix(ent)
 
 	if not ent.pac_animations then return end
