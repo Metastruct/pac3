@@ -8,29 +8,25 @@ PART.Group = 'advanced'
 PART.Icon = 'icon16/film.png'
 
 BUILDER:StartStorableVars()
-BUILDER:GetSet("URL", "")
-BUILDER:GetSet("Data", "")
-BUILDER:GetSet("StopOnHide", true)
-BUILDER:GetSet("StopOtherAnimations", false)
-BUILDER:GetSet("AnimationType", "sequence", {
-	enums = {
+	BUILDER:GetSet("URL", "")
+	BUILDER:GetSet("Data", "")
+	BUILDER:GetSet("StopOnHide", true)
+	BUILDER:GetSet("StopOtherAnimations", false)
+	BUILDER:GetSet("AnimationType", "sequence", {enums = {
 		gesture = "gesture",
 		posture = "posture",
 		sequence = "sequence",
 		stance = "stance",
-	}
-})
-BUILDER:GetSet("Interpolation", "cosine", {
-	enums = {
+	}})
+	BUILDER:GetSet("Interpolation", "cosine", {enums = {
 		linear = "linear",
 		cosine = "cosine",
 		cubic = "cubic",
 		none = "none",
-	}
-})
-BUILDER:GetSet("Rate", 1)
-BUILDER:GetSet("BonePower", 1)
-BUILDER:GetSet("Offset", 0)
+	}})
+	BUILDER:GetSet("Rate", 1)
+	BUILDER:GetSet("BonePower", 1)
+	BUILDER:GetSet("Offset", 0)
 BUILDER:EndStorableVars()
 
 function PART:GetNiceName()
