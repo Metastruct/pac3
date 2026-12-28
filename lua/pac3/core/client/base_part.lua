@@ -392,6 +392,14 @@ do -- scene graph
 			return false
 		end
 
+		-- fix loop when dragging parts
+		local ancestor, seen = self, {}
+		while ancestor and ancestor.Parent and ancestor.Parent:IsValid() and not seen[ancestor.Parent] do
+			if ancestor.Parent == part then return false end
+			seen[ancestor.Parent] = true
+			ancestor = ancestor.Parent
+		end
+
 		if part:HasParent() then
 			part:UnParent()
 		end
