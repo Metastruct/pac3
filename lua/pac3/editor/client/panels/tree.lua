@@ -547,11 +547,15 @@ local function install_expand(node, populate, alt, provided_part)
 			node:SetForceShowExpander(true)
 		end
 	end
+	if populate then
+		node.populated = false
+	end
 	local old = node.SetExpanded
 	node.SetExpanded = function(self, b, ...)
 		if self.part and self.part:IsValid() then
 			self.part:SetEditorExpand(b)
 			if b and populate and self.force_expandable and not self.populated then
+				self.populated = true
 				self.part.dormant_node = false
 				local stime = SysTime()
 				populate:PopulateParts(self, self.part:GetChildren(), true, true)
@@ -761,8 +765,7 @@ function PANEL:AddNode(...)
 	return node
 end
 
-function PANEL:PopulateParts(node, parts, children, dormant)
-	self.populated = true
+local function populate_parts_orig(self, node, parts, children, dormant)
 	if node.part and node.part.no_populate and not node.part.no_populate_because_of_fakenode and not node.part.fake_root_parent then node:Remove() return end
 	if pace.fake_root_nodes then
 		if pace.fake_root_nodes[node.part] and node ~= node.part.fake_root_node and not node.part.fake_root_parent then return end
@@ -911,6 +914,44 @@ function PANEL:PopulateParts(node, parts, children, dormant)
 			end
 		end
 		::CONTINUE::
+	end
+end
+
+local POPULATE_MAX_DEPTH = 256
+
+function PANEL:PopulateParts(node, parts, children, dormant)
+	self.populating_depth = (self.populating_depth or 0) + 1
+	if self.populating_depth > POPULATE_MAX_DEPTH then
+		self.populating_depth = self.populating_depth - 1
+		local stop = node and node.part
+		pac.Message(Color(255, 80, 80), "The editor tree is deeper than ", POPULATE_MAX_DEPTH, " levels, which usually means broken outfit data. The part where it stopped: ", stop and (tostring(stop.ClassName) .. ' "' .. stop:GetName() .. '"') or "an unknown part", ".")
+		return
+	end
+
+	local part = node and node.part
+	local stack = self.populating_stack
+	if part then
+		if not stack then
+			stack = {}
+			self.populating_stack = stack
+		end
+		if stack[part] then
+			pac.Message(Color(255, 80, 80), "The part ", tostring(part.ClassName) .. ' "' .. part:GetName() .. '"', " was found inside one of its own children, which usually means broken outfit data.")
+			self.populating_depth = self.populating_depth - 1
+			return
+		end
+		stack[part] = true
+	end
+
+	local ok, err = pcall(populate_parts_orig, self, node, parts, children, dormant)
+
+	self.populating_depth = self.populating_depth - 1
+	if part and stack then
+		stack[part] = nil
+	end
+
+	if not ok then
+		pac.Message(Color(255, 160, 0), "Building the editor tree failed: ", tostring(err), "\n", debug.traceback("", 2))
 	end
 end
 
