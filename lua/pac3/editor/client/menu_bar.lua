@@ -387,6 +387,7 @@ local function populate_options(menu)
 		rendering.GetDeleteSelf = function() return false end
 		pnl:SetImage("icon16/camera_edit.png")
 		rendering:AddCVar(L"no outfit reflections", "pac_optimization_render_once_per_frame", "1", "0")
+		rendering:AddCVar(L"skip animations of far away players", "pac_optimization_skip_dormant_animations", "1", "0")
 end
 
 local function get_events()

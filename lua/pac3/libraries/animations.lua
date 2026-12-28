@@ -322,6 +322,9 @@ local function GetFrameBoneInfo(ent, tGestureTable, iFrame, iBoneID)
 	return EMPTYBONEINFO
 end
 
+local skip_dormant = CreateConVar("pac_optimization_skip_dormant_animations", "1", {FCVAR_ARCHIVE},
+	"Don't calculate the bones of custom animations on entities the server isn't sending to you, as they can't be seen")
+
 local function ProcessAnimations(ent)
 	for name, tbl in pairs(ent.pac_animations) do
 		local frame = tbl.Frame
@@ -356,7 +359,7 @@ local function ProcessAnimations(ent)
 	end
 
 	-- nobody can see it: keep the time running above, but leave the bones alone. They are all set again once it is back.
-	if ent.pac_animations and ent:IsDormant() then return end
+	if ent.pac_animations and skip_dormant:GetBool() and ent:IsDormant() then return end
 
 	animations.ResetEntityBoneMatrix(ent)
 
